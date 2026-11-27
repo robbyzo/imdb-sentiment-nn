@@ -15,6 +15,7 @@ from sklearn.model_selection import train_test_split
 import torch
 from torch import nn
 
+from data.prepare import CSV_SHA256, DATASET_SOURCE
 from sentiment import LABELS, VECTORIZER_OPTIONS, clean_review, make_model
 
 ROOT = Path(__file__).resolve().parent
@@ -137,6 +138,7 @@ def train(data_path, output):
         'seed': SEED,
         'dataset': data_path.name,
         'dataset_sha256': data_sha256,
+        'dataset_source': DATASET_SOURCE if data_sha256 == CSV_SHA256 else None,
         'github_repository': os.getenv('GITHUB_REPOSITORY'),
         'github_sha': os.getenv('GITHUB_SHA'),
     }

@@ -14,6 +14,7 @@ FILES = ['model.pt', 'vectorizer.pkl', 'config.json', 'metrics.json']
 def model_card(config, metrics, repo_id):
     repository = config['github_repository']
     commit = config['github_sha']
+    dataset_source = config['dataset_source']
     return f"""---
 language: en
 library_name: pytorch
@@ -39,8 +40,7 @@ See the [project repository](https://github.com/{repository}) for training and i
 | Accuracy | {metrics['accuracy']:.2%} |
 | Macro F1 | {metrics['macro_f1']:.4f} |
 
-The model uses a balanced subset of the
-[Stanford Large Movie Review Dataset](https://ai.stanford.edu/~amaas/data/sentiment/).
+The model was trained on the [course-provided IMDb CSV]({dataset_source}).
 The vocabulary is fitted on the training data, and the best epoch is selected by
 validation loss. See `metrics.json` for the per-class scores and confusion matrix.
 
@@ -72,6 +72,8 @@ def publish():
     metrics = json.loads((MODEL_DIR / 'metrics.json').read_text(encoding='utf-8'))
     if config['github_sha'] != os.environ['GITHUB_SHA']:
         raise SystemExit('The model was not trained from the current GitHub commit.')
+    if not config['dataset_source']:
+        raise SystemExit('The model was not trained on the verified course dataset.')
     operations = [
         CommitOperationAdd(path_in_repo=name, path_or_fileobj=MODEL_DIR / name) for name in FILES
     ]

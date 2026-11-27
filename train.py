@@ -150,9 +150,11 @@ def train(data_path, output):
 
     output.mkdir(parents=True, exist_ok=True)
     torch.save(model.state_dict(), output / 'model.pt')
+    # Scikit-learn can use NumPy scalars as indices after pruning the vocabulary.
+    vocabulary = {term: int(index) for term, index in vectorizer.vocabulary_.items()}
     with (output / 'vectorizer.pkl').open('wb') as stream:
         pickle.dump(
-            {'vocabulary': vectorizer.vocabulary_, 'idf': vectorizer.idf_.tolist()},
+            {'vocabulary': vocabulary, 'idf': vectorizer.idf_.tolist()},
             stream,
         )
     for filename, payload in [('config.json', config), ('metrics.json', metrics)]:
